@@ -3,5 +3,13 @@
   "framework": null,
   "analysis": null,
   "score": null,
-  "llm_review": null
+  "llm_review": null,
+  "generic_analysis": {
+    "root_folders": [
+      "dist",
+      "mock-flutter",
+      "src"
+    ],
+    "total_files_in_src": 11
+  }
 }

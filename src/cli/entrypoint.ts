@@ -4,10 +4,11 @@ import { Command } from 'commander';
 import 'dotenv/config';
 import * as path from 'path';
 import { analyzeFlutterProject } from '../analyzers/flutter_analyzer';
+import { analyzeGenericProject } from '../analyzers/generic_analyzer';
 import { detectFramework } from '../core/framework_detector';
 import { detectLanguage } from '../core/language_detector';
 import { generateArchitectureReview } from '../llm/llm_client';
-import { buildFlutterArchitecturePrompt } from '../llm/prompt_templates';
+import { buildFlutterArchitecturePrompt, buildGenericArchitecturePrompt } from '../llm/prompt_templates';
 import { generateJsonReport } from '../reporter/json_reporter';
 import { generateMarkdownReport, ReportData } from '../reporter/markdown_reporter';
 import { calculateFlutterScore } from '../rule_engine/scoring_rules';
@@ -71,7 +72,22 @@ program
         console.log('⏭️  Skipping LLM analysis (OPENAI_API_KEY not found)');
       }
     } else {
-      console.log(`⚠️  Currently no advanced analyzer implemented for ${fwResult.framework || langResult.language}. Standard report generated.`);
+      console.log(`⚠️  Currently no advanced deterministic analyzer implemented for ${fwResult.framework || langResult.language}. Defaulting to Generic Architecture Review.`);
+      
+      const genericAnalysis = analyzeGenericProject(projectPath);
+      reportData.generic_analysis = genericAnalysis;
+
+      if (process.env.OPENAI_API_KEY) {
+        console.log('🧠 Sending generic telemetry to LLM for enhanced review...');
+        const prompt = buildGenericArchitecturePrompt(JSON.stringify(genericAnalysis, null, 2));
+        const llmResult = await generateArchitectureReview(prompt);
+        if (llmResult) {
+          reportData.llm_review = llmResult;
+          console.log('✅ Generic LLM Review generated');
+        }
+      } else {
+        console.log('⏭️  Skipping LLM analysis (OPENAI_API_KEY not found)');
+      }
     }
 
     // 6. Output Reports
