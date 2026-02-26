@@ -37,7 +37,7 @@ node dist/cli/entrypoint.js /path/to/flutter/project --json my-report.json --md 
 To enable the LLM Integration, ensure your `OPENAI_API_KEY` is set in the environment or `.env` file:
 
 ```bash
-export OPENAI_API_KEY="sk-..."
+export OPENAI_API_KEY="......"
 node dist/cli/entrypoint.js /path/to/flutter/project
 ```
 
