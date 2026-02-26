@@ -6,6 +6,10 @@ on:
       - main
       - master
 
+permissions:
+  pull-requests: write
+  contents: read
+
 jobs:
   archguard-review:
     runs-on: ubuntu-latest
