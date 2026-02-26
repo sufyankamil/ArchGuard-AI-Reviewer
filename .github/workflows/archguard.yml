@@ -1,0 +1,39 @@
+name: ArchGuard AI Review
+
+on:
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  archguard-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build ArchGuard
+        run: npm run build
+
+      - name: Run ArchGuard CLI
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          node dist/cli/entrypoint.js . --md archguard-report.md --json archguard-report.json
+        continue-on-error: true
+
+      - name: Post Markdown Report to PR
+        uses: mshick/add-pr-comment@v2
+        with:
+          message-path: archguard-report.md
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
